@@ -1,0 +1,8 @@
+@extends('layout') @section('kelas','wide') @section('isi')
+<h1>Order baru</h1><p class="m">Isi yang perlu saja. Nota bisa langsung dikirim ke WhatsApp pelanggan setelah disimpan.</p>
+<form method="post" action="/order">@csrf<div class="duo"><div><h3>Pelanggan</h3><input name="name" placeholder="Nama" value="{{ old('name') }}" required><input name="phone" inputmode="tel" placeholder="Nomor WhatsApp (08…)" value="{{ old('phone') }}" required>
+</div><div><h3>Layanan</h3><small>Kiloan: isi berat dalam kg (boleh koma, misal 3,5)</small>
+@foreach($services as $s)<label class="card row"><span><b>{{ $s->name }}</b><br><small>{{ $rp($s->price) }}/{{ $s->unit }} · {{ $s->days }} hari</small></span><span><input class="qty" data-price="{{ $s->price }}" name="qty[{{ $s->id }}]" value="{{ old('qty.'.$s->id) }}" inputmode="decimal"> {{ $s->unit }}</span></label>@endforeach
+</div><div><h3>Rincian isi (opsional)</h3><div class="card">@foreach(['Kemeja','Kaos','Celana','Rok','Jaket'] as $i)<div class="row"><span>{{ $i }}</span><span><button type="button" class="btn" onclick="this.nextElementSibling.stepDown()">−</button> <input class="qty" style="width:60px" type="number" min="0" value="0" name="isi[{{ $i }}]"> <button type="button" class="btn" onclick="this.previousElementSibling.stepUp()">+</button></span></div>@endforeach</div>
+<div class="row"><b>Total</b><b class="big" id="t">Rp0</b></div><button class="btn on full">Simpan order</button></div></div></form>
+<script>oninput=()=>{let t=0;document.querySelectorAll('[data-price]').forEach(e=>t+=Math.round(e.dataset.price*(parseFloat(e.value.replace(',','.'))||0)));document.getElementById('t').textContent='Rp'+t.toLocaleString('id-ID')}</script>@endsection

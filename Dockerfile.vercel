@@ -1,0 +1,17 @@
+FROM rust:1-alpine AS rust
+RUN apk add --no-cache musl-dev
+WORKDIR /r
+COPY rust-service .
+RUN cargo build --release
+
+FROM dunglas/frankenphp:1-php8.4-alpine
+RUN install-php-extensions pdo_pgsql opcache && apk add --no-cache unzip
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN composer create-project "laravel/laravel:^12.0" /app --no-interaction --no-dev && rm /app/.env
+WORKDIR /app
+COPY overlay/ /app/
+RUN sed -i "s#'UTC'#'Asia/Jakarta'#" config/app.php && echo "Illuminate\Support\Facades\URL::forceScheme('https');" >> routes/web.php
+ENV LOG_CHANNEL=stderr SESSION_DRIVER=database CACHE_STORE=database XDG_CONFIG_HOME=/tmp XDG_DATA_HOME=/tmp
+RUN php artisan view:cache
+COPY --from=rust /r/target/release/zilla-hitung /usr/local/bin/
+CMD ["sh","-c","zilla-hitung & php artisan migrate --force; exec frankenphp php-server --root /app/public --listen :${PORT:-80}"]
